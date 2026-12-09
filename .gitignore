@@ -1,0 +1,47 @@
+## .NET / Visual Studio / Rider
+bin/
+obj/
+out/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+TestResults/
+coverage*/
+
+## Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+## Secrets & Environment-specific configs
+secrets.json
+appsettings.Production.json
+appsettings.*.local.json
+.env
+.env.*
+
+## Oracle Cloud Autonomous DB Wallet & Network Configs (NEVER commit)
+Wallet_*/
+*wallet*/
+cwallet.sso
+ewallet.p12
+ewallet.pem
+keystore.jks
+truststore.jks
+ojdbc.properties
+tnsnames.ora
+sqlnet.ora
+*.p12
+*.sso
+*.jks
+*.pem
+
+## OS / Misc
+.DS_Store
+Thumbs.db
+

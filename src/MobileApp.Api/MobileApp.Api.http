@@ -1,0 +1,27 @@
+@BaseUrl = https://localhost:7001
+
+### Health Check
+GET {{BaseUrl}}/health
+
+### Register Mobile User
+POST {{BaseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "mobileuser@example.com",
+  "password": "StrongPassword!123",
+  "fullName": "Mobile Tester",
+  "deviceId": "ios-iphone16-001",
+  "deviceName": "iPhone 16 Pro"
+}
+
+### Login Mobile User
+POST {{BaseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "mobileuser@example.com",
+  "password": "StrongPassword!123",
+  "deviceId": "ios-iphone16-001",
+  "deviceName": "iPhone 16 Pro"
+}
