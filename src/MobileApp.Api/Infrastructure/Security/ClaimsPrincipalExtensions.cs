@@ -19,5 +19,8 @@ public static class ClaimsPrincipalExtensions
 
     public static string? GetDeviceId(this ClaimsPrincipal user) =>
         user.FindFirstValue("device_id");
+
+    public static string? GetPortalUserId(this ClaimsPrincipal user) =>
+        user.FindFirstValue("portal_user_id");
 }
 

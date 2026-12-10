@@ -21,26 +21,38 @@ public static class DbInitializer
         var dbOptions = provider.GetRequiredService<IOptions<DatabaseOptions>>().Value;
         var dbContext = provider.GetRequiredService<AppDbContext>();
         var roleManager = provider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+        var logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger("DbInitializer");
 
-        if (dbOptions.AutoMigrateOnStartup)
+        try
         {
-            var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
-            if (pendingMigrations.Any())
+            if (dbOptions.AutoMigrateOnStartup)
             {
-                await dbContext.Database.MigrateAsync();
+                var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+                if (pendingMigrations.Any())
+                {
+                    await dbContext.Database.MigrateAsync();
+                }
+                else
+                {
+                    await dbContext.Database.EnsureCreatedAsync();
+                }
             }
-            else
+
+            foreach (var roleName in DefaultRoles)
             {
-                await dbContext.Database.EnsureCreatedAsync();
+                if (!await roleManager.RoleExistsAsync(roleName))
+                {
+                    await roleManager.CreateAsync(new IdentityRole<Guid>(roleName));
+                }
             }
         }
-
-        foreach (var roleName in DefaultRoles)
+        catch (Exception ex)
         {
-            if (!await roleManager.RoleExistsAsync(roleName))
-            {
-                await roleManager.CreateAsync(new IdentityRole<Guid>(roleName));
-            }
+            logger.LogError(
+                ex,
+                "Database initialization failed for provider '{Provider}'. If using Oracle over a private OCI VCN, verify VPN connectivity or keep Database:Provider set to 'Sqlite' while using ConnectionString:DataConnection for Oracle portal login.",
+                dbOptions.Provider);
+            throw;
         }
     }
 }

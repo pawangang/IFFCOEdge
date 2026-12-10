@@ -105,6 +105,7 @@ builder.Services.AddAuthorization();
 
 // Application security services
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IOraclePortalAuthService, OraclePortalAuthService>();
 
 // Rate limiting for brute-force protection and API abuse prevention
 builder.Services.AddRateLimiter(options =>

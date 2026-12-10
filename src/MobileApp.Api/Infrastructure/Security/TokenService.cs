@@ -19,6 +19,8 @@ namespace MobileApp.Api.Infrastructure.Security;
 /// </summary>
 public sealed class TokenService : ITokenService
 {
+    public const string PortalUserPrefix = "pno_";
+
     private readonly AppDbContext _dbContext;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly JwtOptions _jwtOptions;
@@ -42,7 +44,8 @@ public sealed class TokenService : ITokenService
         string deviceId,
         string deviceName,
         string? ipAddress,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IReadOnlyDictionary<string, string>? extraClaims = null)
     {
         var familyId = Guid.NewGuid().ToString("N");
         var rawRefreshToken = GenerateSecureToken();
@@ -74,7 +77,7 @@ public sealed class TokenService : ITokenService
         _dbContext.RefreshTokens.Add(refreshEntity);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        var accessToken = CreateJwtAccessToken(user, roles, deviceId);
+        var accessToken = CreateJwtAccessToken(user, roles, deviceId, extraClaims);
         return new AuthTokenResponse(
             AccessToken: accessToken,
             RefreshToken: rawRefreshToken,
@@ -250,7 +253,11 @@ public sealed class TokenService : ITokenService
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    private string CreateJwtAccessToken(ApplicationUser user, IReadOnlyCollection<string> roles, string deviceId)
+    private string CreateJwtAccessToken(
+        ApplicationUser user,
+        IReadOnlyCollection<string> roles,
+        string deviceId,
+        IReadOnlyDictionary<string, string>? extraClaims = null)
     {
         var keyBytes = Encoding.UTF8.GetBytes(_jwtOptions.SigningKey);
         var signingKey = new SymmetricSecurityKey(keyBytes);
@@ -265,6 +272,23 @@ public sealed class TokenService : ITokenService
             new("device_id", deviceId),
             new("full_name", user.FullName)
         };
+
+        if (user.UserName is not null &&
+            user.UserName.StartsWith(PortalUserPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            claims.Add(new Claim("portal_user_id", user.UserName[PortalUserPrefix.Length..]));
+        }
+
+        if (extraClaims is not null)
+        {
+            foreach (var (claimType, claimValue) in extraClaims)
+            {
+                if (!claims.Any(c => string.Equals(c.Type, claimType, StringComparison.Ordinal)))
+                {
+                    claims.Add(new Claim(claimType, claimValue));
+                }
+            }
+        }
 
         foreach (var role in roles)
         {

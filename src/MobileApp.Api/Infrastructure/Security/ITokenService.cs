@@ -11,7 +11,8 @@ public interface ITokenService
         string deviceId,
         string deviceName,
         string? ipAddress,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        IReadOnlyDictionary<string, string>? extraClaims = null);
 
     Task<(AuthTokenResponse? Response, string? Error)> RefreshAsync(
         string rawRefreshToken,

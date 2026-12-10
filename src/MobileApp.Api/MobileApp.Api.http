@@ -25,3 +25,18 @@ Content-Type: application/json
   "deviceId": "ios-iphone16-001",
   "deviceName": "iPhone 16 Pro"
 }
+
+### Oracle Portal Login (PNO + Password)
+POST {{BaseUrl}}/api/v1/portal-auth/login
+Content-Type: application/json
+
+{
+  "userId": "123456",
+  "password": "your-portal-password",
+  "deviceId": "ios-iphone16-001",
+  "deviceName": "iPhone 16 Pro"
+}
+
+### Get Authenticated Portal User Details After Login
+GET {{BaseUrl}}/api/v1/portal-auth/me
+Authorization: Bearer {{accessToken}}
