@@ -13,6 +13,11 @@ public sealed class DatabaseOptions
     public string Provider { get; init; } = "Sqlite";
 
     /// <summary>
+    /// Optional default Oracle schema name (falls back to ConnectionString:SchemaName).
+    /// </summary>
+    public string? OracleSchema { get; init; }
+
+    /// <summary>
     /// Optional path to extracted Oracle Autonomous Database Wallet directory.
     /// </summary>
     public string? OracleWalletPath { get; init; }
@@ -28,4 +33,3 @@ public sealed class DatabaseOptions
     /// </summary>
     public bool AutoMigrateOnStartup { get; init; } = true;
 }
-

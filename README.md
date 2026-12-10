@@ -70,14 +70,22 @@ The project already includes `Oracle.EntityFrameworkCore` (`10.23.26400`) and Or
 
 ### 2. Configure Secrets Safely (Do Not Put Real Passwords in `appsettings.json`)
 
+The API supports both **Wallet/mTLS** (`ConnectionStrings:Oracle`) and **TCP TNS Descriptor** (`ConnectionString:DataConnection` + optional `ConnectionString:SchemaName` / `Database:OracleSchema`) connection strings.
+
 For local development with **User Secrets**:
 
 ```powershell
 cd src/MobileApp.Api
 dotnet user-secrets init
 dotnet user-secrets set "Database:Provider" "Oracle"
-dotnet user-secrets set "Database:OracleWalletPath" "C:\secure\oracle-wallet"
-dotnet user-secrets set "ConnectionStrings:Oracle" "User Id=ADMIN;Password=<YOUR_ORACLE_PASSWORD>;Data Source=<YOUR_DB_SERVICE>_high;"
+# Option A: TCP / TNS Descriptor (no Wallet required when on VCN/VPN)
+dotnet user-secrets set "ConnectionString:DataConnection" "User Id=<USER>;Password=<YOUR_PASSWORD>;Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=<HOST>)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=<SERVICE_NAME>)));"
+dotnet user-secrets set "Database:OracleSchema" "" # Optional default schema
+
+# Option B: Oracle Autonomous Database Wallet (mTLS)
+# dotnet user-secrets set "Database:OracleWalletPath" "C:\secure\oracle-wallet"
+# dotnet user-secrets set "ConnectionStrings:Oracle" "User Id=ADMIN;Password=<YOUR_ORACLE_PASSWORD>;Data Source=<YOUR_DB_SERVICE>_high;"
+
 dotnet user-secrets set "Jwt:SigningKey" "<GENERATE_A_RANDOM_64_CHAR_SECRET_KEY>"
 ```
 

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using MobileApp.Api.Domain.Entities;
+using MobileApp.Api.Options;
 
 namespace MobileApp.Api.Infrastructure.Data;
 
@@ -11,8 +13,18 @@ namespace MobileApp.Api.Infrastructure.Data;
 /// </summary>
 public sealed class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    private readonly string? _defaultSchema;
+
+    public AppDbContext(
+        DbContextOptions<AppDbContext> options,
+        IOptions<DatabaseOptions>? dbOptions = null,
+        IConfiguration? configuration = null) : base(options)
     {
+        if (dbOptions is not null && configuration is not null &&
+            dbOptions.Value.Provider.Trim().Equals("Oracle", StringComparison.OrdinalIgnoreCase))
+        {
+            _defaultSchema = DatabaseServiceExtensions.ResolveOracleSchema(dbOptions.Value, configuration);
+        }
     }
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
@@ -21,6 +33,11 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRo
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        if (!string.IsNullOrWhiteSpace(_defaultSchema))
+        {
+            builder.HasDefaultSchema(_defaultSchema);
+        }
 
         // Explicit uppercase-safe table names compatible with both SQLite and Oracle
         builder.Entity<ApplicationUser>(entity =>
@@ -81,4 +98,3 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRo
         });
     }
 }
-

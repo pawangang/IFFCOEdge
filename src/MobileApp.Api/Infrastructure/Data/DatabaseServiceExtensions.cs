@@ -25,8 +25,13 @@ public static class DatabaseServiceExtensions
                 var oracleConn = configuration.GetConnectionString("Oracle");
                 if (string.IsNullOrWhiteSpace(oracleConn))
                 {
+                    oracleConn = configuration["ConnectionString:DataConnection"];
+                }
+
+                if (string.IsNullOrWhiteSpace(oracleConn))
+                {
                     throw new InvalidOperationException(
-                        "Database:Provider is set to 'Oracle', but ConnectionStrings:Oracle is missing.");
+                        "Database:Provider is set to 'Oracle', but neither ConnectionStrings:Oracle nor ConnectionString:DataConnection is configured.");
                 }
 
                 if (!string.IsNullOrWhiteSpace(dbOptions.OracleTnsAdmin))
@@ -43,9 +48,15 @@ public static class DatabaseServiceExtensions
                     }
                 }
 
+                var schemaName = ResolveOracleSchema(dbOptions, configuration);
+
                 options.UseOracle(oracleConn, oracle =>
                 {
                     oracle.CommandTimeout(30);
+                    if (!string.IsNullOrWhiteSpace(schemaName))
+                    {
+                        oracle.MigrationsHistoryTable("__EFMigrationsHistory", schemaName);
+                    }
                 });
             }
             else if (provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
@@ -61,5 +72,14 @@ public static class DatabaseServiceExtensions
         });
 
         return services;
+    }
+
+    internal static string? ResolveOracleSchema(DatabaseOptions dbOptions, IConfiguration configuration)
+    {
+        var schema = !string.IsNullOrWhiteSpace(dbOptions.OracleSchema)
+            ? dbOptions.OracleSchema
+            : configuration["ConnectionString:SchemaName"];
+
+        return string.IsNullOrWhiteSpace(schema) ? null : schema.Trim();
     }
 }
